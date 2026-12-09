@@ -1,5 +1,6 @@
 import React from 'react';
 import { Package, Globe, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react';
+import { apiRequest } from '../api/client';
 import './pages.css';
 import './Contact.css';
 
@@ -7,11 +8,24 @@ const Contact = () => {
   const [formData, setFormData] = React.useState({ name: '', phone: '', product: 'Onion Powder / Flakes', quantity: '', message: '' });
   const [submitted, setSubmitted] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     setLoading(true);
-    setTimeout(() => { setSubmitted(true); setLoading(false); setFormData({ name: '', phone: '', product: 'Onion Powder / Flakes', quantity: '', message: '' }); }, 1000);
+    try {
+      await apiRequest('/inquiries', {
+        method: 'POST',
+        body: formData,
+      });
+      setSubmitted(true);
+      setFormData({ name: '', phone: '', product: 'Onion Powder / Flakes', quantity: '', message: '' });
+    } catch (err) {
+      setError(err.message || 'Failed to submit inquiry. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
@@ -37,6 +51,11 @@ const Contact = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="contact-form">
+                {error && (
+                  <div style={{ background: '#fef2f2', borderLeft: '4px solid #ef4444', padding: '12px 14px', borderRadius: 8, color: '#991b1b', fontSize: '0.875rem' }}>
+                    {error}
+                  </div>
+                )}
                 <div className="contact-form__group">
                   <label htmlFor="name" className="form-label">Full Name / Company Name</label>
                   <input type="text" id="name" name="name" required value={formData.name} onChange={handleChange} className="form-input" placeholder="Vijay Foods" />
@@ -58,6 +77,7 @@ const Contact = () => {
                     <option>Garlic Powder / Flakes</option>
                     <option>Ginger Powder</option>
                     <option>Mixed Vegetables</option>
+                    <option>Moringa Powder</option>
                     <option>Other (Specify in Message)</option>
                   </select>
                 </div>
@@ -80,8 +100,8 @@ const Contact = () => {
               <div className="contact-info-card__items">
                 {[
                   { icon: <MapPin size={18} />, label: 'Plant Location', lines: ['Vijay Processing Unit, Rajuri,Tal-Rahata, A.Nagar, MH, India'] },
-                  { icon: <Phone size={18} />,  label: 'Phone',          lines: ['+91 98765 43210 (Sales)', '+91 98765 09876 (Export)'] },
-                  { icon: <Mail size={18} />,   label: 'Email',          lines: ['info@vijayplant.com', 'export@vijayplant.com'] },
+                  { icon: <Phone size={18} />, label: 'Phone', lines: ['+91 98765 43210 (Sales)', '+91 98765 09876 (Export)'] },
+                  { icon: <Mail size={18} />, label: 'Email', lines: ['info@vijayplant.com', 'export@vijayplant.com'] },
                 ].map(({ icon, label, lines }) => (
                   <div key={label} className="contact-info-card__item">
                     <div className="contact-info-card__icon">{icon}</div>

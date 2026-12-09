@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Mail, ArrowRight, ShieldCheck } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { apiRequest } from '../api/client';
 import './pages.css';
 import './Login.css';
 
@@ -29,20 +30,26 @@ const Login = ({ onLogin }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     if (!email || !password) { setError('Please fill in all fields'); return; }
     if (!email.includes('@')) { setError('Please enter a valid email address'); return; }
     setIsLoading(true);
-    
-    // Simulate API call
-    setTimeout(() => { 
-      onLogin(email);
-      sendLoginEmail(email); // Send the login email
-      navigate('/dashboard'); 
-      setIsLoading(false); 
-    }, 1000);
+
+    try {
+      const res = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: { email: email.trim(), password },
+      });
+      onLogin(res.data.user, res.data.token);
+      sendLoginEmail(email.trim());
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Failed to sign in');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -98,7 +105,7 @@ const Login = ({ onLogin }) => {
 
           <div className="login-footer">
             <p>Not a client yet?{' '}
-              <a href="/contact" className="login-footer__link">Contact Sales</a>
+              <Link to="/signup" className="login-footer__link">Sign Up</Link>
             </p>
           </div>
         </div>
