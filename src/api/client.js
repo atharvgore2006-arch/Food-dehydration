@@ -1,4 +1,11 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const rawBaseUrl = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://food-dehydration-backend.vercel.app/api'
+    : 'http://localhost:5000/api')
+).trim();
+
+const API_BASE_URL = rawBaseUrl.replace(/\/+$/, '');
 
 const TOKEN_KEY = 'vijay_portal_token';
 
