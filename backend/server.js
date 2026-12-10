@@ -39,6 +39,19 @@ app.use(express.urlencoded({ extended: true }));
 // Static uploads folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Root route
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Vijay Dehydration Backend API is running',
+    endpoints: {
+      health: '/api/health',
+      products: '/api/products',
+      categories: '/api/categories',
+    },
+  });
+});
+
 // Health check
 app.get('/api/health', async (req, res, next) => {
   try {
